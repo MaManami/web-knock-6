@@ -42,25 +42,24 @@
 
 ## 4. 汎用ハッシュをそのまま使ってはいけない理由
 
-SHA-256やSHA-512などの暗号学的ハッシュ関数は、本来**データの改ざん検知や整合性確認**を目的とした汎用アルゴリズムであり、パスワード保存には適していません。
+* **計算が速すぎる**\
+一般的なハッシュ関数は「できる限り高速である」ことが求められるが、パスワードのハッシュ化において「高速でハッシュ化できる」という性質は致命的な欠点となる。\
+近年のGPUを使うと一秒間に何十億回もの試行を行えるため、総当たり攻撃が可能になってしまう。\
+このように、パスワードに利用するハッシュ関数では、ハッシュ化する速度が「認証処理には十分だが、攻撃するには不十分」であることが要件になる。
 
-1. **計算が速すぎる（総当たり攻撃に弱い）**
-   * 汎用ハッシュは高速に計算できるよう設計されているため、近年のGPUや専用機器を使うと**1秒間に数十億〜数百億回以上**の試行が可能になります。短いパスワードや推測しやすいパスワードは、総当たり攻撃で短時間に突破される危険があります。
-2. **メモリ耐性・コスト調整の仕組みがパスワード向けではない**
-   * パスワードハッシュには、正規ログイン時の1回あたりは数十〜数百ミリ秒程度かかるように調整しつつ、攻撃者の大量試行を重くする設計が求められます。汎用ハッシュを素のまま使うと、この「攻撃コストを引き上げる仕組み」が十分になりません。
-3. **ソルト管理を自前で行う必要がある**
-   * 汎用ハッシュ関数自体にはソルト生成やコストパラメータの保存機能がないため、ユーザーごとのランダムなソルト生成や、アルゴリズム・コスト設定の記録・更新を安全に設計する必要があります。
-  
+* **ソルトが付与されていない**\
+汎用ハッシュ関数にはソルト生成の機能がないため、そのまま用いるとパスワードの割り出しが容易になる。
 
 
 
 
-
-まとめ
-https://it-trend.jp/encryption/article/64-0085#chapter-2
-https://it-trend.jp/encryption/article/64-0065#chapter-1
-https://eset-info.canon-its.jp/malware_info/special/detail/211013.html
-https://it-trend.jp/encryption/article/64-0068#chapter-1
-https://nititech.jp/blog/argon2id-password-hashing/
-https://nititech.jp/blog/bcrypt-password-hashing/
-https://omomuki-tech.com/archives/1429
+### 参考にした記事など
+https://it-trend.jp/encryption/article/64-0085#chapter-2\
+https://it-trend.jp/encryption/article/64-0065#chapter-1\
+https://eset-info.canon-its.jp/malware_info/special/detail/211013.html\
+https://it-trend.jp/encryption/article/64-0068#chapter-1\
+https://nititech.jp/blog/argon2id-password-hashing/\
+https://nititech.jp/blog/bcrypt-password-hashing/\
+https://omomuki-tech.com/archives/1429\
+https://zenn.dev/naokirin/articles/ec4af2e9c2345b\
+https://mad2007.co.jp/media/pr7__s5e54u/43xm56dqcv.html#h73090ed964
