@@ -2,7 +2,7 @@
 express-session等のミドルウェアを使い，ログイン後にセッション情報を保持すること．
 ログイン成功時にセッションIDを再生成（req.session.regenerate）し，その理由（セッション固定攻撃）を説明すること．
 
-### サーバーサイドコード解説（全文はページ下）
+## サーバーサイドコード解説（全文はページ下）
 * **セッション設定**
 ```
 app.use(
@@ -50,6 +50,11 @@ req.session.regenerate((err) => {
 });
 ```
 
+|| 解説 |
+| :--- | :--- |
+| なぜ `regenerate` が先か| 認証に成功したタイミングで古いセッションを捨てて新しいセッションIDを発行することで、ログイン前に攻撃者が関与していた可能性のあるセッションID（セッション固定攻撃）を無効化するため|
+|`req.session.user`への格納：|regenerate のコールバック内でユーザ情報を入れることで、新しいセッション領域にログイン状態を紐づける|
+
 * **セッション参照による状態確認**
 ```
 app.get("/api/me", (req, res) => {
@@ -68,7 +73,33 @@ app.get("/api/me", (req, res) => {
 });
 ```
 
-### サーバーサイドコード
+## セッション管理の動作確認結果
+`express-session` を用いてログイン状態をサーバ側で保持し、クッキー経由でセッションIDをやり取りできることを確認した。
+
+### 1. 未ログイン状態でのアクセス確認（`GET /api/me`）
+ログイン前に `/api/me` へアクセスした。\
+セッションにユーザ情報が存在しないため `401 Unauthorized` が返却された。
+* 確認コマンド：`curl -i http://localhost:3000/api/me`
+* 結果：`401 Unauthorized` / `{"authenticated":false,"message":"ログインしていません。"}`
+
+### 2. ログイン処理とセッションID発行（`POST /api/login`）
+認証成功時に新しいセッションIDを発行し、`req.session.user` にログインユーザ情報を保存した。\
+レスポンスの `Set-Cookie` ヘッダおよび保存されたクッキー（`cookies.txt`）からセッションIDが付与されたことを確認した。
+
+* 確認コマンド：`curl -i -c cookies.txt -X POST http://localhost:3000/api/login -H "Content-Type: application/json" -d '{"username":"taro","password":"Password123!"}'`
+* 結果：`200 OK` / `{"message":"ログインに成功しました。","sessionId":"...","user":{"id":1,"username":"taro"}}`
+
+### 3. セッション保持の確認（`GET /api/me`）
+再認証（ユーザ名・パスワードの再送）を行わず、保存したクッキー（`cookies.txt`）のみを送信して `/api/me` にアクセスした。\
+`200 OK` とともにログイン中ユーザの情報が返却された。\
+これにより、ログイン後のセッション情報がサーバ側で保持されていることを確認した。
+
+* 確認コマンド：`curl -i -b cookies.txt http://localhost:3000/api/me`
+* 結果：`200 OK` / `{"authenticated":true,"sessionId":"...","user":{"id":1,"username":"taro"}}`
+
+
+
+## サーバーサイドコード
 ```
 const crypto = require("node:crypto");
 const { DatabaseSync } = require("node:sqlite");
