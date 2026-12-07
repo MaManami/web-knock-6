@@ -20,6 +20,7 @@ app.use(
 );
 ```
 
+|| 解説 |
 | :--- | :--- |
 | `resave: false` / `saveUninitialized: false` | 不要なセッション保存を抑え、未ログイン時の空セッションが作られないようにする設定|
 | `cookie.httpOnly: true` |JavaScript（document.cookie）からセッションIDを読み取られないようにし、XSS（クロスサイトスクリプティング）によるクッキー窃取リスクを下げる対策|
