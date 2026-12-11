@@ -78,7 +78,7 @@ app.get("/api/me", (req, res) => {
 
 ### 1. 未ログイン状態でのアクセス確認（`GET /api/me`）
 ログイン前に `/api/me` へアクセスした。\
->セッションにユーザ情報が存在しないため `401 Unauthorized` が返却された。
+セッションにユーザ情報が存在しないため `401 Unauthorized` が返却された。
 * 確認コマンド：`curl -i http://localhost:3000/api/me`
 * 結果：`401 Unauthorized` / `{"authenticated":false,"message":"ログインしていません。"}`
 
